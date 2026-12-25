@@ -1,786 +1,454 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Флюр — мессенджер</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Флюр</title>
 <style>
-:root{
-  --ac:#6C5CE7; --ac2:#4F8CFF; --bg:#F4F5F9; --card:#ffffff;
-  --text:#22242E; --muted:#8A8FA3; --line:#E7E9F2; --ok:#2ECC71; --off:#B9BECC;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:"PT Sans",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px}
-button{font-family:inherit;cursor:pointer;border:none;background:none}
-input{font-family:inherit;font-size:16px}
-.hidden{display:none !important}
-.screen{height:100%}
-
-/* ---------- АВТОРИЗАЦИЯ ---------- */
-#authScr{background:linear-gradient(135deg,#5B4BD6 0%,#4F8CFF 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-.auth-card{background:var(--card);border-radius:24px;box-shadow:0 18px 50px rgba(30,20,90,.35);padding:34px 30px;width:100%;max-width:400px}
-.logo{font-size:34px;font-weight:700;letter-spacing:.5px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.subtitle{color:var(--muted);margin:2px 0 22px;font-size:15px}
-.auth-block label{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
-.auth-block input{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;outline:none;transition:border-color .2s;background:#FAFBFE}
-.auth-block input:focus{border-color:var(--ac)}
-.err{color:#E74C3C;font-size:13px;min-height:18px;margin-top:6px}
-.btn{width:100%;margin-top:14px;padding:14px;border-radius:12px;color:#fff;font-size:16px;font-weight:700;
-  background:linear-gradient(90deg,var(--ac),var(--ac2));transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(108,92,231,.35)}
-.btn:active{transform:translateY(0)}
-.saved-wrap{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
-.saved-title{font-size:13px;color:var(--muted);margin-bottom:10px}
-.saved-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;cursor:pointer;transition:background .15s}
-.saved-item:hover{background:#F1F2FA}
-.saved-item .nm{font-weight:700}
-.saved-item .ph{font-size:13px;color:var(--muted)}
-.back-link{color:var(--ac);font-size:14px;cursor:pointer;margin-bottom:8px;display:inline-block}
-.code-phone{font-size:18px;font-weight:700;margin-bottom:14px}
-.code-inp{letter-spacing:8px;text-align:center !important;font-size:22px;font-weight:700}
-.resend{color:var(--muted);font-size:13px;margin-top:10px}
-.sms-demo{margin-top:16px;background:linear-gradient(135deg,#3A2F80,#4F5BD5);border-radius:16px;padding:14px 16px;color:#fff;
-  box-shadow:0 10px 24px rgba(58,47,128,.4);animation:pop .35s ease}
-@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
-.sms-from{font-size:12px;opacity:.75;margin-bottom:4px;display:flex;align-items:center;gap:6px}
-.sms-from svg{flex:none}
-.sms-text{font-size:15px}
-.sms-text b{font-size:20px;letter-spacing:4px}
-.demo-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.45}
-.colors{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
-.swatch{width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .15s}
-.swatch:hover{transform:scale(1.1)}
-.swatch.sel{border-color:var(--text);transform:scale(1.1)}
-
-/* ---------- ОСНОВНОЙ ЭКРАН ---------- */
-#app{display:flex}
-.side{width:340px;min-width:300px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
-.side-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.me-avatar,.ch-avatar,.av{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none;position:relative}
-.me-avatar{width:42px;height:42px;cursor:pointer;transition:transform .15s}
-.me-avatar:hover{transform:scale(1.06)}
-.me-info{flex:1;min-width:0}
-.me-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.me-id{font-size:12px;color:var(--muted)}
-.icon-btn{width:36px;height:36px;border-radius:50%;background:#F1F2FA;color:var(--ac);font-size:18px;display:flex;align-items:center;justify-content:center;transition:background .15s}
-.icon-btn:hover{background:#E6E4FA}
-#searchInput{margin:10px 14px;padding:10px 14px;border-radius:12px;border:none;background:#F1F2FA;outline:none;font-size:15px}
-.chat-list{flex:1;overflow-y:auto;padding:4px 8px 12px}
-.chat-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;cursor:pointer;transition:background .15s;position:relative}
-.chat-item:hover{background:#F1F2FA}
-.chat-item.act{background:#EFEBFD}
-.ci-info{flex:1;min-width:0}
-.ci-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ci-last{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.ci-time{font-size:11px;color:var(--muted);align-self:flex-start;margin-top:4px}
-.ci-unread{background:var(--ac);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 6px;align-self:center}
-.dot{position:absolute;bottom:12px;left:44px;width:11px;height:11px;border-radius:50%;border:2px solid #fff}
-.dot.on{background:var(--ok)} .dot.off{background:var(--off)}
-.chat-pane{flex:1;display:flex;flex-direction:column;height:100%;background:var(--bg)}
-.chat-empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px}
-.chat-view{flex:1;display:flex;flex-direction:column;min-height:0}
-.chat-head{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
-.ch-avatar{width:40px;height:40px}
-.ch-name{font-weight:700}
-.ch-status{font-size:12px;color:var(--muted)}
-.ch-status .st-on{color:var(--ok);font-weight:700}
-.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:70%;padding:10px 14px;border-radius:16px;line-height:1.4;word-wrap:break-word;animation:up .2s ease}
-@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
-.msg.out{align-self:flex-end;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border-bottom-right-radius:4px}
-.msg.in{align-self:flex-start;background:#fff;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.msg .t{font-size:11px;opacity:.7;margin-top:3px;text-align:right}
-.input-row{display:flex;gap:8px;padding:12px 16px;background:var(--card);border-top:1px solid var(--line)}
-#msgInput{flex:1;padding:12px 16px;border-radius:14px;border:2px solid var(--line);outline:none;transition:border-color .2s;background:#FAFBFE}
-#msgInput:focus{border-color:var(--ac)}
-.send-btn{width:46px;height:46px;border-radius:50%;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font-size:18px;flex:none;transition:transform .15s}
-.send-btn:hover{transform:scale(1.08)}
-.back{display:none}
-@media (max-width:740px){
-  .side{width:100%;min-width:0}
-  .chat-pane{position:fixed;inset:0;z-index:10;display:none}
-  .chat-pane.open{display:flex}
-  .back{display:flex}
-}
-
-/* ---------- МОДАЛКИ ---------- */
-.modal{position:fixed;inset:0;background:rgba(20,15,50,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.modal-card{background:var(--card);border-radius:20px;padding:24px;width:100%;max-width:380px;animation:pop .25s ease}
-.modal-title{font-size:19px;font-weight:700;margin-bottom:14px}
-.pf-top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-.pf-avatar{width:64px;height:64px}
-.pf-name{font-size:19px;font-weight:700}
-.pf-id{font-size:13px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px}
-.copy-btn{font-size:12px;color:var(--ac);cursor:pointer}
-.copy-btn:hover{text-decoration:underline}
-.pf-row{font-size:14px;color:var(--muted);margin:4px 0}
-.pf-actions{display:flex;gap:10px;margin-top:16px}
-.btn2{flex:1;padding:11px;border-radius:12px;font-size:15px;font-weight:700;background:#F1F2FA;color:var(--text);transition:background .15s}
-.btn2:hover{background:#E6E4FA}
-.btn2.danger{color:#E74C3C}
-.modal input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;outline:none;background:#FAFBFE}
-.modal input:focus{border-color:var(--ac)}
-.search-res{margin-top:12px}
-.res-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;cursor:pointer;transition:background .15s}
-.res-item:hover{background:#F1F2FA}
-.res-item .nm{font-weight:700}
-.res-item .sub{font-size:12px;color:var(--muted)}
-.res-empty{font-size:13px;color:var(--muted);padding:8px 0}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2B2D42;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;z-index:50;pointer-events:none}
-.toast.show{opacity:.95}
-.sms-st{font-size:14px;margin:10px 0 2px;min-height:18px;color:var(--muted)}
-.sqlbox{width:100%;height:150px;font-family:monospace;font-size:11px;border:2px solid var(--line);border-radius:10px;padding:8px;background:#FAFBFE;resize:vertical;white-space:pre}
-.srv-st{font-size:13px;color:var(--muted);margin:8px 0}
-.srv-st.ok{color:#1F8A4C}
-.srv-st.err{color:#E74C3C}
-.sms-st.ok{color:#1F8A4C}
-.sms-st.err{color:#E74C3C}
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI', system-ui, Arial, sans-serif; }
+body { background:#0b0f14; color:#e8edf2; min-height:100vh; }
+.screen { display:none; max-width:420px; margin:0 auto; padding:32px 20px; min-height:100vh; }
+.screen.active { display:block; }
+.center { text-align:center; }
+.logo { font-size:60px; margin-bottom:4px; }
+h1 { font-size:44px; margin-bottom:6px; }
+h2 { font-size:24px; margin-bottom:8px; }
+.sub { color:#8b98a5; margin-bottom:24px; font-size:14px; }
+input { width:100%; padding:14px; border-radius:12px; border:1px solid #22303c; background:#131a22; color:#e8edf2; font-size:16px; margin-bottom:12px; outline:none; }
+input:focus { border-color:#2dd4a7; }
+button { width:100%; padding:14px; border-radius:12px; border:none; background:#2dd4a7; color:#06231a; font-size:16px; font-weight:700; cursor:pointer; margin-bottom:12px; }
+button.ghost { background:#1a2430; color:#e8edf2; }
+button:disabled { opacity:.5; }
+button.mini { width:auto; padding:8px 14px; margin:0; font-size:13px; }
+.hint { color:#8b98a5; font-size:13px; line-height:1.5; margin-top:8px; }
+.error { color:#ff7b72; font-size:13px; margin-bottom:12px; min-height:16px; }
+.ok { color:#2dd4a7; font-size:13px; margin-bottom:12px; min-height:16px; }
+.link { color:#58a6ff; cursor:pointer; font-size:14px; text-align:center; margin-top:10px; }
+.back { background:none; border:none; color:#8b98a5; width:auto; padding:0; margin:0 0 18px; font-size:14px; font-weight:400; text-align:left; }
+.top { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; gap:8px; }
+.who { min-width:0; }
+.u-name { font-weight:700; font-size:17px; }
+.chip { background:#1a2430; border-radius:20px; padding:6px 12px; font-size:12px; color:#2dd4a7; cursor:pointer; white-space:nowrap; display:inline-block; margin-top:4px; }
+.row { display:flex; gap:8px; margin-bottom:8px; }
+.row input { margin-bottom:0; }
+.row button { width:auto; padding:0 18px; margin-bottom:0; }
+.chat-item { display:flex; align-items:center; gap:12px; padding:12px; background:#131a22; border-radius:14px; margin-bottom:8px; cursor:pointer; }
+.chat-item:hover { background:#182230; }
+.avatar { width:44px; height:44px; border-radius:50%; background:#22303c; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.ci-mid { min-width:0; flex:1; }
+.ci-name { font-weight:600; font-size:15px; }
+.ci-last { color:#8b98a5; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px; }
+.ci-time { color:#8b98a5; font-size:11px; }
+.dot { width:9px; height:9px; border-radius:50%; background:#4a5a68; flex-shrink:0; }
+.dot.on { background:#2dd4a7; }
+#chat-view { position:fixed; top:0; left:0; right:0; bottom:0; background:#0b0f14; z-index:5; display:none; flex-direction:column; max-width:480px; margin:0 auto; }
+#chat-view.open { display:flex; }
+.cv-head { padding:12px; border-bottom:1px solid #1a2430; display:flex; align-items:center; gap:10px; }
+.cv-back { background:none; border:none; color:#8b98a5; font-size:22px; padding:0 8px; margin:0; width:auto; }
+.cv-title { flex:1; min-width:0; }
+.cv-name { font-weight:700; }
+.cv-status { font-size:12px; color:#8b98a5; }
+.messages { flex:1; overflow-y:auto; padding:12px; }
+.msg { max-width:78%; padding:9px 12px; border-radius:14px; margin-bottom:8px; font-size:14px; word-wrap:break-word; }
+.msg.me { background:#1f6f57; margin-left:auto; border-bottom-right-radius:4px; }
+.msg.them { background:#1a2430; border-bottom-left-radius:4px; }
+.msg-time { font-size:10px; opacity:.6; margin-top:3px; }
+.composer { display:flex; gap:8px; padding:10px; border-top:1px solid #1a2430; }
+.composer input { margin:0; }
+.composer button { width:auto; padding:0 20px; margin:0; }
+.note { font-size:12px; color:#8b98a5; padding:8px 12px; background:#131a22; border-radius:10px; margin:0 12px 8px; line-height:1.4; }
 </style>
 </head>
 <body>
 
-<!-- ЭКРАН ВХОДА -->
-<div id="authScr" class="screen">
-  <div class="auth-card">
-    <div class="logo">Флюр</div>
-    <div class="subtitle">Вход по номеру телефона</div>
-
-    <div class="auth-block" id="phoneBlock">
-      <label>Ваш номер телефона</label>
-      <input id="phoneInput" inputmode="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel">
-      <div class="err" id="phoneErr"></div>
-      <button class="btn" id="btnGetCode">Получить код</button>
-      <div class="saved-wrap hidden" id="savedWrap">
-        <div class="saved-title">Аккаунты на этом устройстве</div>
-        <div id="savedList"></div>
-      </div>
-    </div>
-
-    <div class="auth-block hidden" id="codeBlock">
-      <span class="back-link" id="btnBackPhone">&larr; Изменить номер</span>
-      <div class="code-phone" id="codePhone"></div>
-      <label>Код из SMS</label>
-      <input id="codeInput" class="code-inp" inputmode="numeric" maxlength="6" placeholder="••••••">
-      <div class="err" id="codeErr"></div>
-      <button class="btn" id="btnConfirmCode">Подтвердить</button>
-      <div class="resend" id="resendLine">Отправить код снова через <b id="resendTimer">60</b> с</div>
-      <div class="sms-st" id="smsStatus"></div>
-      <div class="resend hidden" id="showCodeLine">SMS не пришла? <span class="copy-btn" id="btnShowCode">Показать код на экране</span></div>
-      <div class="sms-demo hidden" id="smsDemo">
-        <div class="sms-from">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="3" stroke="#fff" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-          Флюр · SMS
-        </div>
-        <div class="sms-text">Ваш код подтверждения: <b id="demoCode"></b></div>
-      </div>
-      <div class="demo-note hidden" id="demoNote">Шлюз недоступен (нет связи с SMS-сервисом), поэтому код показан здесь. На реальном сервисе SMS уйдёт на телефон, и чужой номер подтвердить будет нельзя.</div>
-    </div>
-
-    <div class="auth-block hidden" id="regBlock">
-      <div class="code-phone" id="regPhone"></div>
-      <label>Как вас зовут?</label>
-      <input id="nameInput" maxlength="30" placeholder="Ваше имя">
-      <div class="err" id="nameErr"></div>
-      <label>Цвет аватарки</label>
-      <div class="colors" id="colorRow"></div>
-      <button class="btn" id="btnCreateAcc">Создать аккаунт</button>
-    </div>
-  </div>
+<div class="screen active center" id="s-start">
+  <div class="logo">💬</div>
+  <h1>Флюр</h1>
+  <div class="sub">Твой быстрый мессенджер</div>
+  <button id="btn-new">Создать аккаунт</button>
+  <button id="btn-login" class="ghost">Войти</button>
+  <div class="hint">Аккаунты хранятся на устройстве. SMS с кодом отправляется по-настоящему через шлюз sms.ru.</div>
 </div>
 
-<!-- ОСНОВНОЙ ЭКРАН -->
-<div id="app" class="screen hidden">
-  <div class="side">
-    <div class="side-head">
-      <div class="me-avatar" id="meAvatar"></div>
-      <div class="me-info">
-        <div class="me-name" id="meName"></div>
-        <div class="me-id" id="meIdShort"></div>
-      </div>
-      <button class="icon-btn" id="btnServer" title="Сервер">☁</button>
-      <button class="icon-btn" id="btnNewChat" title="Новый чат">+</button>
-    </div>
-    <input id="searchInput" placeholder="Поиск чатов">
-    <div class="chat-list" id="chatList"></div>
-  </div>
-
-  <div class="chat-pane" id="chatPane">
-    <div class="chat-empty" id="chatEmpty">Выберите чат или создайте новый</div>
-    <div class="chat-view hidden" id="chatView">
-      <div class="chat-head">
-        <button class="icon-btn back" id="btnBack" title="Назад">&larr;</button>
-        <div class="ch-avatar" id="chAvatar"></div>
-        <div class="ch-info">
-          <div class="ch-name" id="chName"></div>
-          <div class="ch-status" id="chStatus"></div>
-        </div>
-      </div>
-      <div class="messages" id="messages"></div>
-      <div class="input-row">
-        <input id="msgInput" placeholder="Сообщение" maxlength="500">
-        <button class="send-btn" id="btnSend" title="Отправить">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3L3 11.5z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
+<div class="screen" id="s-phone">
+  <button class="back" id="back-phone">&larr; Назад</button>
+  <h2>Ваш номер</h2>
+  <div class="sub">На него придёт SMS с кодом</div>
+  <input id="in-phone" type="tel" placeholder="+7 900 000-00-00">
+  <div class="error" id="err-phone"></div>
+  <button id="btn-phone">Получить код</button>
+  <div class="hint">Бесплатные SMS уходят на тот номер, с которого вы регистрировались в sms.ru. На чужие номера шлюз требует небольшой баланс.</div>
 </div>
 
-<!-- ПРОФИЛЬ -->
-<div class="modal hidden" id="profileModal">
-  <div class="modal-card">
-    <div class="modal-title">Профиль</div>
-    <div class="pf-top">
-      <div class="me-avatar pf-avatar" id="pfAvatar"></div>
-      <div>
-        <div class="pf-name" id="pfName"></div>
-        <div class="pf-id">ID: <span id="pfId"></span> <span class="copy-btn" id="btnCopyId">копировать</span></div>
-        <div class="pf-row" id="pfPhone"></div>
-      </div>
-    </div>
-    <label style="display:block;font-size:14px;color:var(--muted);margin:14px 0 6px">Имя</label>
-    <input id="pfNameInput" maxlength="30">
-    <label style="display:block;font-size:14px;color:var(--muted);margin:14px 0 6px">Цвет аватарки</label>
-    <div class="colors" id="pfColorRow"></div>
-    <div class="pf-actions">
-      <button class="btn2" id="btnSaveProfile">Сохранить</button>
-      <button class="btn2 danger" id="btnLogout">Выйти</button>
-    </div>
-  </div>
+<div class="screen" id="s-code">
+  <button class="back" id="back-code">&larr; Назад</button>
+  <h2>Подтверждение</h2>
+  <div class="sub">SMS отправлена на <span id="cv-phone"></span></div>
+  <input id="in-code" type="tel" maxlength="6" placeholder="Код из SMS">
+  <div class="error" id="err-code"></div>
+  <div class="ok" id="st-code"></div>
+  <button id="btn-code">Войти</button>
+  <div class="link" id="link-show" style="display:none">Показать код на экране</div>
 </div>
 
-<!-- НОВЫЙ ЧАТ -->
-<div class="modal hidden" id="newChatModal">
-  <div class="modal-card">
-    <div class="modal-title">Новый чат</div>
-    <input id="findInput" placeholder="ID (FL-...) или номер телефона">
-    <div class="err" id="findErr"></div>
-    <div class="search-res" id="searchRes"></div>
-    <div class="pf-actions">
-      <button class="btn2" id="btnCloseFind">Закрыть</button>
-      <button class="btn2" id="btnBotChat">Чат с Ботом Флюр</button>
-    </div>
-  </div>
+<div class="screen" id="s-profile">
+  <h2>Профиль</h2>
+  <div class="sub">Как вас будут видеть собеседники</div>
+  <input id="in-name" placeholder="Имя">
+  <input id="in-pin" type="tel" maxlength="4" placeholder="ПИН-код (4 цифры, необязательно)">
+  <div class="error" id="err-profile"></div>
+  <button id="btn-profile">Готово</button>
 </div>
 
-<!-- СЕРВЕР -->
-<div class="modal hidden" id="serverModal">
-  <div class="modal-card">
-    <div class="modal-title">Сервер (реалтайм)</div>
-    <div class="srv-st" id="srvStatus">Без сервера Флюр работает только на этом устройстве.</div>
-    <label style="display:block;font-size:14px;color:var(--muted);margin:10px 0 4px">Project URL (Supabase)</label>
-    <input id="srvUrl" placeholder="https://xxxx.supabase.co">
-    <label style="display:block;font-size:14px;color:var(--muted);margin:10px 0 4px">anon public key</label>
-    <input id="srvKey" placeholder="eyJhbGciOi... (длинная строка)">
-    <div class="err" id="srvErr"></div>
-    <div class="pf-actions">
-      <button class="btn2" id="btnSrvSave">Подключить</button>
-      <button class="btn2 danger" id="btnSrvOff">Отключить</button>
-      <button class="btn2" id="srvClose">Закрыть</button>
-    </div>
-    <label style="display:block;font-size:14px;color:var(--muted);margin:12px 0 4px">SQL для панели Supabase (SQL Editor → Run)</label>
-    <textarea class="sqlbox" id="srvSql" readonly></textarea>
-    <div class="pf-actions"><button class="btn2" id="btnCopySql">Скопировать SQL-код</button></div>
-  </div>
+<div class="screen" id="s-pin">
+  <h2>Введите ПИН</h2>
+  <input id="in-pin2" type="password" maxlength="4" placeholder="&#8226;&#8226;&#8226;&#8226;">
+  <div class="error" id="err-pin"></div>
+  <button id="btn-pin">Войти</button>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="screen" id="s-main">
+  <div class="top">
+    <div class="who">
+      <div class="u-name" id="u-name"></div>
+      <span class="chip" id="btn-copy" title="Нажмите, чтобы скопировать"></span>
+    </div>
+    <button class="mini ghost" id="btn-exit">Выйти</button>
+  </div>
+  <div class="row">
+    <input id="in-newid" placeholder="ID собеседника, например FL-A1B2C3D4">
+    <button id="btn-new-chat">+</button>
+  </div>
+  <div class="error" id="err-main"></div>
+  <div id="chat-list"></div>
+</div>
+
+<div id="chat-view">
+  <div class="cv-head">
+    <button class="cv-back" id="btn-close-chat">&larr;</button>
+    <div class="cv-title">
+      <div class="cv-name" id="cv-name"></div>
+      <div class="cv-status" id="cv-status"></div>
+    </div>
+    <div class="dot on" id="cv-dot"></div>
+  </div>
+  <div class="messages" id="messages"></div>
+  <div class="composer">
+    <input id="in-msg" placeholder="Сообщение...">
+    <button id="btn-send">&gt;</button>
+  </div>
+</div>
 
 <script>
-'use strict';
-/* ================= ХРАНИЛИЩЕ ================= */
-var ACC_KEY='flur2_accounts', CUR_KEY='flur2_current', PEND_KEY='flur2_pending';
-function jget(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
-function jset(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
-function accounts(){ return jget(ACC_KEY,{}); }
-function curPhone(){ return localStorage.getItem(CUR_KEY)||null; }
-function dataOf(p){ return jget('flur2_data_'+p,{chats:{}}); }
-function setDataOf(p,d){ jset('flur2_data_'+p,d); }
-function seenKey(p){ return 'flur2_seen_'+p; }
-var COLORS=[['#6C5CE7','#8E7CFF'],['#E1567C','#F78FB3'],['#00B894','#55EFC4'],['#0984E3','#74B9FF'],
-            ['#E17055','#FAB1A0'],['#D63031','#FF7675'],['#00CEC9','#81ECEC'],['#636E72','#B2BEC3']];
-var BOT='bot';
+(function(){
+"use strict";
 
-/* ================= УТИЛИТЫ ================= */
-function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
-function normPhone(s){
-  var d=String(s||'').replace(/\D/g,'');
-  if(d.length===11&&d[0]==='8') d='7'+d.slice(1);
-  if(d.length===10) d='7'+d;
-  if(d.length===11&&d[0]==='7') return '+7'+d.slice(1);
-  return null;
+var API_ID = "2EE99C12-CC12-AF27-9C3B-132ECA85F80E";
+var users = {};
+try { users = JSON.parse(localStorage.getItem("flur_users") || "{}"); } catch(e) { users = {}; }
+var cur = localStorage.getItem("flur_current") || null;
+var pending = null;
+var codeTimer = null;
+var curChat = null;
+
+function $(id){ return document.getElementById(id); }
+function show(id){
+  var s = document.querySelectorAll(".screen");
+  for (var i = 0; i < s.length; i++) s[i].classList.remove("active");
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
 }
-function fmtPhone(p){
-  var d=p.replace(/\D/g,'').slice(-10);
-  return '+7 ('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6,8)+'-'+d.slice(8,10);
+function esc(s){ var d = document.createElement("div"); d.textContent = String(s); return d.innerHTML; }
+function fmtTime(t){ var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+function fmtPhone(p){ return "+" + p.slice(0,1) + " (" + p.slice(1,4) + ") " + p.slice(4,7) + "-" + p.slice(7,9) + "-" + p.slice(9,11); }
+function normPhone(v){
+  var d = String(v).replace(/\D/g, "");
+  if (d.length === 11 && d.charAt(0) === "8") d = "7" + d.slice(1);
+  if (d.length === 10) d = "7" + d;
+  return d;
 }
 function genId(){
-  var abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s='';
-  for(var i=0;i<8;i++) s+=abc[Math.floor(Math.random()*abc.length)];
-  var used=accounts();
-  while(used.__ids&&used.__ids[s]) s=abc[Math.floor(Math.random()*abc.length)]+s.slice(1);
-  return 'FL-'+s;
+  var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+  for (var i = 0; i < 8; i++) s += a.charAt(Math.floor(Math.random() * a.length));
+  return "FL-" + s;
 }
-function initials(n){ n=(n||'').trim(); return n?n[0].toUpperCase():'?'; }
-function grad(c){ return 'linear-gradient(135deg,'+COLORS[c][0]+','+COLORS[c][1]+')'; }
-function fmtTime(t){ var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
-function toast(t){ var el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(function(){el.classList.remove('show');},2200); }
-function $(id){ return document.getElementById(id); }
+function saveUsers(){ localStorage.setItem("flur_users", JSON.stringify(users)); }
+function lastTime(c){ return c.messages.length ? c.messages[c.messages.length - 1].time : 0; }
 
-/* ================= КАНАЛ МЕЖДУ ОКНАМИ ================= */
-var chan=null;
-try{ chan=new BroadcastChannel('flur_channel'); }catch(e){}
-if(chan) chan.onmessage=function(e){ onBroadcast(e.data); };
-function onBroadcast(m){
-  if(m.type==='msg'&&m.to===curPhone()){
-    var d=dataOf(m.to), c=d.chats[m.from];
-    if(!c){ c=d.chats[m.from]={phone:m.from,name:m.name,color:m.color,unread:0,lastMsg:'',lastTime:0,msgs:[]}; }
-    c.msgs.push({text:m.text,time:m.time,out:false});
-    c.lastMsg=m.text; c.lastTime=m.time;
-    if(activeChat!==m.from) c.unread++;
-    setDataOf(m.to,d);
-    renderChatList();
-    if(activeChat===m.from){ openChat(m.from); markRead(m.from); }
+/* ---------- вход по номеру ---------- */
+$("btn-new").onclick = function(){ pending = { mode: "new" }; openPhone(); };
+$("btn-login").onclick = function(){ pending = { mode: "login" }; openPhone(); };
+$("back-phone").onclick = function(){ show("s-start"); };
+$("back-code").onclick = function(){ clearTimeout(codeTimer); openPhone(); };
+
+function openPhone(){
+  $("in-phone").value = "";
+  $("err-phone").textContent = "";
+  show("s-phone");
+}
+
+$("btn-phone").onclick = sendCode;
+$("in-phone").addEventListener("keydown", function(e){ if (e.key === "Enter") sendCode(); });
+
+function sendCode(){
+  var p = normPhone($("in-phone").value);
+  if (p.length !== 11 || p.charAt(0) !== "7") {
+    $("err-phone").textContent = "Введите номер в формате +7 900 000-00-00";
+    return;
   }
+  if (pending.mode === "login" && !users[p]) {
+    $("err-phone").textContent = "Аккаунта с таким номером нет. Нажмите «Создать аккаунт».";
+    return;
+  }
+  pending.phone = p;
+  pending.code = String(Math.floor(100000 + Math.random() * 900000));
+  $("cv-phone").textContent = fmtPhone(p);
+  $("err-code").textContent = "";
+  $("st-code").textContent = "";
+  $("in-code").value = "";
+  $("link-show").style.display = "none";
+  $("st-code").textContent = "Отправляем SMS...";
+  show("s-code");
+  doSend(p, pending.code);
+  codeTimer = setTimeout(function(){ $("link-show").style.display = "block"; }, 12000);
 }
 
-/* ================= АВТОРИЗАЦИЯ ================= */
-var pending=null, resendIv=null, selColor=0, regSelColor=0;
-
-function show(block){
-  ['phoneBlock','codeBlock','regBlock'].forEach(function(b){ $(b).classList.toggle('hidden',b!==block); });
-}
-function renderSaved(){
-  var accs=accounts(), keys=Object.keys(accs), wrap=$('savedWrap'), list=$('savedList');
-  if(!keys.length){ wrap.classList.add('hidden'); return; }
-  wrap.classList.remove('hidden'); list.innerHTML='';
-  keys.forEach(function(ph){
-    var a=accs[ph];
-    var it=document.createElement('div'); it.className='saved-item';
-    var av=document.createElement('div'); av.className='av'; av.style.cssText='width:36px;height:36px;'+ 'background:'+grad(a.color); av.textContent=initials(a.name);
-    var box=document.createElement('div');
-    var n=document.createElement('div'); n.className='nm'; n.textContent=a.name;
-    var p=document.createElement('div'); p.className='ph'; p.textContent=fmtPhone(ph);
-    box.appendChild(n); box.appendChild(p);
-    it.appendChild(av); it.appendChild(box);
-    it.onclick=function(){ startCode(ph,'login'); };
-    list.appendChild(it);
-  });
-}
-
-/* маска телефона */
-$('phoneInput').addEventListener('input',function(){
-  var d=this.value.replace(/\D/g,'');
-  if(d[0]==='8') d='7'+d.slice(1);
-  if(d[0]!=='7') d='7'+d;
-  d=d.slice(0,11);
-  var s='+7';
-  if(d.length>1) s+=' ('+d.slice(1,4);
-  if(d.length>=5) s+=') '+d.slice(4,7);
-  if(d.length>=8) s+='-'+d.slice(7,9);
-  if(d.length>=10) s+='-'+d.slice(9,11);
-  this.value=s;
-});
-
-$('btnGetCode').onclick=function(){
-  var p=normPhone($('phoneInput').value);
-  if(!p){ $('phoneErr').textContent='Введите номер полностью, например +7 (999) 123-45-67'; return; }
-  $('phoneErr').textContent='';
-  startCode(p, accounts()[p]?'login':'reg');
-};
-
-/* ================= SMS-ШЛЮЗ sms.ru (ключ вшит, всё автоматом) ================= */
-var SMS_API_ID='2EE99C12-CC12-AF27-9C3B-132ECA85F80E';
-function smsUrl(phone,code){
-  return 'https://sms.ru/sms/send?api_id='+SMS_API_ID+'&to='+encodeURIComponent(phone)+'&msg='+encodeURIComponent('Флюр: код '+code)+'&json=1';
-}
-function fetchTimeout(url,ms){
-  return new Promise(function(res){
-    var done=false, ctl=(typeof AbortController!=='undefined')?new AbortController():null;
-    var t=setTimeout(function(){ if(!done){ done=true; if(ctl)try{ctl.abort();}catch(e){} res(null); } },ms);
-    fetch(url, ctl?{signal:ctl.signal}:{}).then(function(r){ return r.text(); }).then(function(txt){
-      if(done) return; done=true; clearTimeout(t); res(txt);
-    }).catch(function(){ if(done) return; done=true; clearTimeout(t); res(null); });
-  });
-}
-function sendSmsReal(phone,code,cb){
-  var url=smsUrl(phone,code), enc=encodeURIComponent(url);
-  var proxies=[
-    'https://corsproxy.io/?url='+enc,
-    'https://api.allorigins.win/raw?url='+enc,
-    'https://api.codetabs.com/v1/proxy?quest='+enc
+function doSend(p, code){
+  var text = encodeURIComponent("Flur: code " + code);
+  var target = "https://sms.ru/sms/send?api_id=" + API_ID + "&to=" + p + "&msg=" + text + "&json=1";
+  var proxies = [
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(target),
+    "https://corsproxy.io/?url=" + encodeURIComponent(target),
+    "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target)
   ];
-  var i=0, gateErr='';
-  function tryDirect(){
-    // прямой запрос: браузер не может прочитать ответ из-за CORS, но сообщение уходит
-    fetch(url,{mode:'no-cors'}).then(function(){ cb('sent',''); }).catch(function(){ cb('fail',gateErr); });
-  }
+  var i = 0;
   function next(){
-    if(i>=proxies.length){ tryDirect(); return; }
-    var a=proxies[i++];
-    fetchTimeout(a,8000).then(function(txt){
-      if(txt && txt.indexOf('"status_code":200')>-1){ cb('sent',''); return; }
-      if(txt && txt.indexOf('status_code')>-1){
-        gateErr='SMS-шлюз ответил ошибкой'; 
-        if(txt.indexOf('balance')>-1) gateErr='на балансе SMS-шлюза нет денег';
-        else if(txt.indexOf('error_text')>-1 && txt.indexOf('"error_text":"OK"')<0){
-          var m=txt.match(/"error_text":"([^"]{1,120})"/); if(m) gateErr='шлюз: '+m[1];
-        }
-        cb('fail',gateErr); return;
+    if (i >= proxies.length) {
+      $("st-code").textContent = "SMS через шлюз не прошла — код появится на экране ниже.";
+      tryDirect();
+      return;
+    }
+    var url = proxies[i]; i++;
+    fetch(url).then(function(r){ return r.text(); }).then(function(t){
+      var j = null;
+      try { j = JSON.parse(t); } catch(e) {}
+      if (j && j.status === "OK") {
+        $("st-code").textContent = "SMS отправлена на номер " + fmtPhone(p);
+      } else if (j && j.status_code) {
+        $("st-code").textContent = "Шлюз ответил ошибкой (код " + j.status_code + "). Через 12 секунд код появится на экране.";
+        tryDirect();
+      } else {
+        next();
       }
-      next();
-    });
+    }).catch(next);
+  }
+  function tryDirect(){
+    try { fetch(target, { mode: "no-cors" }); } catch(e) {}
   }
   next();
 }
-function startCode(phone,mode){
-  var code=''+Math.floor(100000+Math.random()*900000);
-  pending={phone:phone,code:code,mode:mode,exp:Date.now()+300000,tries:5};
-  jset(PEND_KEY,pending);
-  $('codePhone').textContent=fmtPhone(phone);
-  $('codeInput').value=''; $('codeErr').textContent='';
-  $('demoCode').textContent=code;
-  $('smsDemo').classList.add('hidden');
-  $('demoNote').classList.add('hidden');
-  $('showCodeLine').classList.add('hidden');
-  var st=$('smsStatus');
-  st.textContent='Отправляем SMS на '+fmtPhone(phone)+'…';
-  st.className='sms-st';
-  show('codeBlock');
-  $('codeInput').focus();
-  startResend();
-  sendSmsReal(phone,code,function(state,info){
-    if(!pending || pending.phone!==phone || pending.code!==code) return; // код уже перезапросили
-    if(state==='sent'){
-      st.textContent='SMS отправлена на номер '+fmtPhone(phone);
-      st.className='sms-st ok';
-      setTimeout(function(){ if($('showCodeLine')) $('showCodeLine').classList.remove('hidden'); },20000);
-    } else {
-      st.textContent=(info||'SMS-шлюз недоступен')+' — код показан ниже, регистрация продолжается';
-      st.className='sms-st err';
-      $('smsDemo').classList.remove('hidden');
-      $('demoNote').classList.remove('hidden');
-    }
-  });
-}
-$('btnShowCode').onclick=function(){
-  $('smsDemo').classList.remove('hidden');
-  $('showCodeLine').classList.add('hidden');
+
+$("link-show").onclick = function(){
+  $("st-code").textContent = "Ваш код: " + pending.code;
+  $("link-show").style.display = "none";
+  clearTimeout(codeTimer);
 };
-function startResend(){
-  var left=60; $('resendTimer').textContent=left;
-  clearInterval(resendIv);
-  resendIv=setInterval(function(){
-    left--; if(left<=0){ clearInterval(resendIv); $('resendLine').innerHTML='Отправить код <span class="copy-btn" id="btnResend">снова</span>';
-      var r=$('btnResend'); if(r) r.onclick=function(){ startCode(pending.phone,pending.mode); };
-    } else $('resendTimer').textContent=left;
-  },1000);
-}
-$('btnBackPhone').onclick=function(){ clearInterval(resendIv); pending=null; localStorage.removeItem(PEND_KEY); show('phoneBlock'); };
 
-$('codeInput').addEventListener('input',function(){ this.value=this.value.replace(/\D/g,'').slice(0,6); this.classList.remove('err-inp');
-  if(this.value.length===6) $('btnConfirmCode').click(); });
-$('btnConfirmCode').onclick=function(){
-  if(!pending){ show('phoneBlock'); return; }
-  if(Date.now()>pending.exp){ $('codeErr').textContent='Код истёк, запросите новый'; return; }
-  if($('codeInput').value!==pending.code){
-    pending.tries--;
-    if(pending.tries<=0){ $('codeErr').textContent='Слишком много попыток. Запросите новый код.'; setTimeout(function(){ $('btnBackPhone').click(); },1500); return; }
-    $('codeErr').textContent='Неверный код. Осталось попыток: '+pending.tries; return;
-  }
-  clearInterval(resendIv);
-  $('codeErr').textContent='';
-  localStorage.removeItem(PEND_KEY);
-  if(pending.mode==='login') finishLogin(pending.phone);
-  else { $('regPhone').textContent=fmtPhone(pending.phone); $('nameInput').value=''; $('nameErr').textContent=''; show('regBlock'); renderColorRow($('colorRow'),'reg'); $('nameInput').focus(); }
-};
-function renderColorRow(rowObj,which){
-  rowObj.innerHTML='';
-  COLORS.forEach(function(c,i){
-    var sw=document.createElement('div'); sw.className='swatch';
-    sw.style.background=grad(i);
-    if((which==='reg'?regSelColor:selColor)===i) sw.classList.add('sel');
-    sw.onclick=function(){ if(which==='reg') regSelColor=i; else selColor=i; renderColorRow(rowObj,which); };
-    rowObj.appendChild(sw);
-  });
-}
-$('btnCreateAcc').onclick=function(){
-  var name=$('nameInput').value.trim();
-  if(name.length<2){ $('nameErr').textContent='Имя должно быть от 2 символов'; return; }
-  $('nameErr').textContent='';
-  var accs=accounts();
-  accs[pending.phone]={id:genId(),name:name,color:regSelColor};
-  jset(ACC_KEY,accs);
-  finishLogin(pending.phone);
-};
-function finishLogin(phone){
-  localStorage.setItem(CUR_KEY,phone);
-  var d=dataOf(phone);
-  if(!d.chats[BOT]){
-    d.chats[BOT]={name:'Бот Флюр',color:2,unread:0,lastMsg:'',lastTime:0,msgs:[
-      {text:'Привет! Я Бот Флюр. Напиши что-нибудь — я всегда отвечу.',time:Date.now(),out:false}
-    ]};
-    setDataOf(phone,d);
-  }
-  pingPresence();
-  showApp();
-  if(srv()) srvUpsertMe(function(){ lastTs=Date.now()-600000; srvPull(); });
-}
+$("btn-code").onclick = verifyCode;
+$("in-code").addEventListener("keydown", function(e){ if (e.key === "Enter") verifyCode(); });
 
-/* ================= ПРИСУТСТВИЕ (ОНЛАЙН) ================= */
-function pingPresence(){ if(curPhone()) jset(seenKey(curPhone()),Date.now()); }
-setInterval(pingPresence,10000);
-document.addEventListener('visibilitychange',pingPresence);
-function isOnline(ph){
-  if(ph===curPhone()) return true;
-  if(srvOn){ var u=srvUsers[ph]; if(u) return (Date.now()-Number(u.last_seen||0))<90000; }
-  var t=Number(localStorage.getItem(seenKey(ph))||0);
-  return t>0&&(Date.now()-t)<40000;
-}
-
-/* ================= ОСНОВНОЙ ЭКРАН ================= */
-var activeChat=null;
-
-function me(){ var p=curPhone(); return p?accounts()[p]:null; }
-function renderMe(){
-  var a=me(); if(!a) return;
-  var av=$('meAvatar'); av.style.background=grad(a.color); av.textContent=initials(a.name);
-  $('meName').textContent=a.name;
-  $('meIdShort').textContent=a.id;
-}
-function chatListKeys(){
-  var d=dataOf(curPhone());
-  return Object.keys(d.chats).sort(function(x,y){ return (d.chats[y].lastTime||0)-(d.chats[x].lastTime||0); });
-}
-function renderChatList(){
-  renderMe();
-  var q=($('searchInput').value||'').toLowerCase();
-  var d=dataOf(curPhone()), list=$('chatList');
-  list.innerHTML='';
-  chatListKeys().forEach(function(k){
-    var c=d.chats[k];
-    var hay=(c.name+' '+(c.phone?fmtPhone(c.phone):'')).toLowerCase();
-    if(q&&hay.indexOf(q)<0) return;
-    var it=document.createElement('div'); it.className='chat-item'+(activeChat===k?' act':'');
-    var av=document.createElement('div'); av.className='av'; av.style.cssText='width:48px;height:48px;font-size:18px;background:'+grad(c.color); av.textContent=initials(c.name);
-    if(k!==BOT){
-      var dot=document.createElement('div'); dot.className='dot '+(isOnline(k)?'on':'off'); av.appendChild(dot);
-    }
-    var info=document.createElement('div'); info.className='ci-info';
-    var n=document.createElement('div'); n.className='ci-name'; n.textContent=c.name;
-    var l=document.createElement('div'); l.className='ci-last'; l.textContent=c.lastMsg||'Нет сообщений';
-    info.appendChild(n); info.appendChild(l);
-    it.appendChild(av); it.appendChild(info);
-    if(c.lastTime){ var t=document.createElement('div'); t.className='ci-time'; t.textContent=fmtTime(c.lastTime); it.appendChild(t); }
-    if(c.unread>0){ var u=document.createElement('div'); u.className='ci-unread'; u.textContent=c.unread>99?'99+':c.unread; it.appendChild(u); }
-    it.onclick=function(){ openChat(k); if(window.innerWidth<=740) $('chatPane').classList.add('open'); };
-    list.appendChild(it);
-  });
-  if(!list.children.length){
-    var e=document.createElement('div'); e.style.cssText='text-align:center;color:var(--muted);font-size:14px;padding:30px 10px';
-    e.textContent=q?'Ничего не найдено':'Нет чатов. Нажмите «+», чтобы начать общение.';
-    list.appendChild(e);
-  }
-}
-$('searchInput').addEventListener('input',renderChatList);
-
-function chatStatusText(k){
-  if(k===BOT) return 'бот · всегда в сети';
-  var a=accounts()[k];
-  if(!a) return 'не зарегистрирован';
-  return isOnline(k)?'<span class="st-on">в сети</span>':'не в сети';
-}
-function openChat(k){
-  activeChat=k;
-  var d=dataOf(curPhone()), c=d.chats[k];
-  if(!c){ c=d.chats[k]={name:'Без имени',color:0,unread:0,lastMsg:'',lastTime:0,msgs:[]}; setDataOf(curPhone(),d); }
-  $('chatEmpty').classList.add('hidden');
-  $('chatView').classList.remove('hidden');
-  var av=$('chAvatar'); av.style.cssText='width:40px;height:40px;background:'+grad(c.color); av.textContent=initials(c.name);
-  $('chName').textContent=c.name;
-  $('chStatus').innerHTML=chatStatusText(k);
-  renderMsgs(k);
-  markRead(k);
-  renderChatList();
-}
-function renderMsgs(k){
-  var c=dataOf(curPhone()).chats[k], box=$('messages');
-  box.innerHTML='';
-  (c.msgs||[]).forEach(function(m){
-    var b=document.createElement('div'); b.className='msg '+(m.out?'out':'in');
-    var t=document.createElement('div'); t.textContent=m.text;
-    var tm=document.createElement('div'); tm.className='t'; tm.textContent=fmtTime(m.time);
-    b.appendChild(t); b.appendChild(tm);
-    box.appendChild(b);
-  });
-  box.scrollTop=box.scrollHeight;
-}
-function markRead(k){
-  var d=dataOf(curPhone());
-  if(d.chats[k]&&d.chats[k].unread){ d.chats[k].unread=0; setDataOf(curPhone(),d); renderChatList(); }
-}
-function sendMessage(){
-  var inp=$('msgInput'), text=inp.value.trim();
-  if(!text||!activeChat) return;
-  inp.value='';
-  var me_=curPhone(), now=Date.now();
-  var d=dataOf(me_), c=d.chats[activeChat];
-  c.msgs.push({text:text,time:now,out:true});
-  c.lastMsg=text; c.lastTime=now;
-  setDataOf(me_,d);
-  renderMsgs(activeChat); renderChatList();
-  if(activeChat===BOT){ botReply(text); return; }
-  var acc=accounts()[activeChat];
-  if(acc){
-    var rd=dataOf(activeChat);
-    var rc=rd.chats[me_];
-    if(!rc) rc=rd.chats[me_]={phone:me_,name:me().name,color:me().color,unread:0,lastMsg:'',lastTime:0,msgs:[]};
-    rc.msgs.push({text:text,time:now,out:false});
-    rc.lastMsg=text; rc.lastTime=now; rc.unread++;
-    setDataOf(activeChat,rd);
-    if(chan) chan.postMessage({type:'msg',from:me_,to:activeChat,text:text,time:now,name:me().name,color:me().color});
-    toast('Доставлено: '+acc.name);
+function verifyCode(){
+  var v = $("in-code").value.trim();
+  if (v.length !== 6) { $("err-code").textContent = "Введите 6 цифр из SMS"; return; }
+  if (v !== pending.code) { $("err-code").textContent = "Неверный код"; return; }
+  clearTimeout(codeTimer);
+  $("err-code").textContent = "";
+  if (!users[pending.phone]) {
+    $("in-name").value = "";
+    $("in-pin").value = "";
+    $("err-profile").textContent = "";
+    show("s-profile");
+  } else if (users[pending.phone].pin) {
+    $("in-pin2").value = "";
+    $("err-pin").textContent = "";
+    show("s-pin");
   } else {
-    toast('Этот человек пока не зарегистрирован — сообщение сохранено');
+    enterMain();
   }
-  if(srvOn&&activeChat!==BOT) srvSend(activeChat,text,now);
-}
-$('btnSend').onclick=sendMessage;
-$('msgInput').addEventListener('keydown',function(e){ if(e.key==='Enter') sendMessage(); });
-
-/* ================= БОТ ================= */
-function botReply(userText){
-  var t=userText.toLowerCase(), r;
-  if(/привет|здравств|хай|hello/.test(t)) r='Привет! Рад тебя видеть во Флюре.';
-  else if(/как дела|как ты/.test(t)) r='Отлично — у меня всегда стабильное настроение и 100% заряд!';
-  else if(/кто ты|что ты|бот/.test(t)) r='Я Бот Флюр — помощник этого мессенджера. Спрашивай что угодно.';
-  else if(t.indexOf('?')>=0) r='Хороший вопрос! Пока я знаю немного, но учусь с каждым сообщением.';
-  else r='Принято! Кстати, попробуй открыть Флюр во втором окне и зарегистрировать второй номер — увидите, как сообщения долетают друг до друга.';
-  setTimeout(function(){
-    var me_=curPhone(); if(!me_||activeChat!==BOT) return;
-    var now=Date.now(), d=dataOf(me_), c=d.chats[BOT];
-    c.msgs.push({text:r,time:now,out:false});
-    c.lastMsg=r; c.lastTime=now;
-    setDataOf(me_,d);
-    renderMsgs(BOT); renderChatList();
-  },1200);
 }
 
-/* ================= ПРОФИЛЬ ================= */
-$('meAvatar').onclick=function(){ openProfile(); };
-function openProfile(){
-  var a=me(); if(!a) return;
-  selColor=a.color;
-  var av=$('pfAvatar'); av.style.background=grad(a.color); av.textContent=initials(a.name);
-  $('pfName').textContent=a.name;
-  $('pfId').textContent=a.id;
-  $('pfPhone').textContent='Номер: '+fmtPhone(curPhone());
-  $('pfNameInput').value=a.name;
-  renderColorRow($('pfColorRow'),'pf');
-  $('profileModal').classList.remove('hidden');
-}
-$('btnCopyId').onclick=function(){
-  var id=$('pfId').textContent;
-  var done=function(){ toast('ID скопирован: '+id); };
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(id).then(done,done);
-  else { var ta=document.createElement('textarea'); ta.value=id; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
-};
-$('btnSaveProfile').onclick=function(){
-  var a=me(), name=$('pfNameInput').value.trim();
-  if(name.length<2){ toast('Имя должно быть от 2 символов'); return; }
-  a.name=name; a.color=selColor;
-  var accs=accounts(); accs[curPhone()]=a; jset(ACC_KEY,accs);
-  renderMe(); renderChatList();
-  $('profileModal').classList.add('hidden');
-  toast('Профиль сохранён');
-};
-$('btnLogout').onclick=function(){
-  if(!confirm('Выйти из аккаунта?')) return;
-  clearInterval(resendIv);
-  localStorage.removeItem(CUR_KEY);
-  activeChat=null;
-  $('profileModal').classList.add('hidden');
-  $('app').classList.add('hidden');
-  $('authScr').classList.remove('hidden');
-  $('phoneInput').value='';
-  show('phoneBlock'); renderSaved();
+/* ---------- создание профиля ---------- */
+$("btn-profile").onclick = function(){
+  var n = $("in-name").value.trim();
+  var pin = $("in-pin").value.trim();
+  if (n.length < 2) { $("err-profile").textContent = "Придумайте имя (минимум 2 символа)"; return; }
+  if (pin && pin.length !== 4) { $("err-profile").textContent = "ПИН — ровно 4 цифры (или оставьте поле пустым)"; return; }
+  var id = genId();
+  users[pending.phone] = { id: id, name: n, pin: pin, chats: {} };
+  var botMsg = "Привет, " + n + "! Я Флюр-бот. Твой ID: " + id + " — передай его другу, он найдёт тебя по нему. Напиши мне что-нибудь!";
+  users[pending.phone].chats["FL-BOT0001"] = { name: "Флюр-бот", bot: true, messages: [{ from: "them", text: botMsg, time: Date.now() }] };
+  saveUsers();
+  cur = pending.phone;
+  localStorage.setItem("flur_current", cur);
+  enterMain();
 };
 
-/* ================= НОВЫЙ ЧАТ ================= */
-$('btnNewChat').onclick=function(){
-  $('findInput').value=''; $('findErr').textContent=''; $('searchRes').innerHTML='';
-  $('newChatModal').classList.remove('hidden');
-  $('findInput').focus();
-};
-$('btnCloseFind').onclick=function(){ $('newChatModal').classList.add('hidden'); };
-$('btnBotChat').onclick=function(){
-  $('newChatModal').classList.add('hidden');
-  openChat(BOT); if(window.innerWidth<=740) $('chatPane').classList.add('open');
-};
-function findUsers(q){
-  var accs=accounts(), res=[];
-  Object.keys(accs).forEach(function(ph){
-    if(ph===curPhone()) return;
-    var a=accs[ph];
-    var hay=(a.id+' '+fmtPhone(ph)+' '+ph+' '+a.name).toLowerCase();
-    if(hay.indexOf(q)>=0) res.push({phone:ph,acc:a});
-  });
-  if(srvOn){
-    Object.keys(srvUsers).forEach(function(ph){
-      if(ph===curPhone()) return;
-      if(res.some(function(r){ return r.phone===ph; })) return;
-      var a=srvUsers[ph];
-      var hay=((a.id||'')+' '+fmtPhone(ph)+' '+ph+' '+(a.name||'')).toLowerCase();
-      if(hay.indexOf(q)>=0) res.push({phone:ph,acc:a});
-    });
+/* ---------- вход по ПИН ---------- */
+$("btn-pin").onclick = function(){
+  if ($("in-pin2").value === users[pending.phone].pin) {
+    cur = pending.phone;
+    localStorage.setItem("flur_current", cur);
+    enterMain();
+  } else {
+    $("err-pin").textContent = "Неверный ПИН";
   }
-  return res;
-}
-$('findInput').addEventListener('input',function(){
-  var q=this.value.trim().toLowerCase(), res=$('searchRes');
-  res.innerHTML=''; $('findErr').textContent='';
-  if(q.length<2){ return; }
-  var found=findUsers(q);
-  if(!found.length){ var e=document.createElement('div'); e.className='res-empty'; e.textContent='Никого не нашлось. Человек должен зарегистрироваться с этим номером на этом устройстве.'; res.appendChild(e); return; }
-  found.forEach(function(f){
-    var it=document.createElement('div'); it.className='res-item';
-    var av=document.createElement('div'); av.className='av'; av.style.cssText='width:42px;height:42px;background:'+grad(f.acc.color); av.textContent=initials(f.acc.name);
-    var dot=document.createElement('div'); dot.className='dot '+(isOnline(f.phone)?'on':'off'); av.appendChild(dot);
-    var box=document.createElement('div');
-    var n=document.createElement('div'); n.className='nm'; n.textContent=f.acc.name;
-    var s=document.createElement('div'); s.className='sub'; s.textContent=f.acc.id+' · '+fmtPhone(f.phone);
-    box.appendChild(n); box.appendChild(s);
-    it.appendChild(av); it.appendChild(box);
-    it.onclick=function(){
-      $('newChatModal').classList.add('hidden');
-      var d=dataOf(curPhone());
-      if(!d.chats[f.phone]) d.chats[f.phone]={phone:f.phone,name:f.acc.name,color:f.acc.color,unread:0,lastMsg:'',lastTime:0,msgs:[]};
-      setDataOf(curPhone(),d);
-      openChat(f.phone); if(window.innerWidth<=740) $('chatPane').classList.add('open');
-    };
-    res.appendChild(it);
-  });
-});
-$('btnBack').onclick=function(){ $('chatPane').classList.remove('open'); activeChat=null; renderChatList(); $('chatView').classList.add('hidden'); $('chatEmpty').classList.remove('hidden'); };
+};
 
-/* ================= СТАРТ ================= */
-function showApp(){
-  $('authScr').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  renderMe(); renderChatList();
-  var d=dataOf(curPhone());
-  if(d.chats[BOT]&&!d.chats[BOT].lastMsg) openChat(BOT);
-  else if(window.innerWidth>740&&chatListKeys().length) openChat(chatListKeys()[0]);
+/* ---------- главный экран ---------- */
+function enterMain(){
+  var u = users[cur];
+  $("u-name").textContent = u.name;
+  $("btn-copy").textContent = u.id + " ⧉";
+  $("in-newid").value = "";
+  $("err-main").textContent = "";
+  renderChats();
+  show("s-main");
 }
-/* восстановление pending (если страница перезагрузилась на этапе кода) */
-(function(){
-  var p=jget(PEND_KEY,null);
-  if(p&&Date.now()<p.exp){ pending=p; $('codePhone').textContent=fmtPhone(p.phone); $('demoCode').textContent=p.code; show('codeBlock'); startResend(); return; }
-  else if(p) localStorage.removeItem(PEND_KEY);
-  renderSaved();
+
+$("btn-exit").onclick = function(){
+  localStorage.removeItem("flur_current");
+  cur = null;
+  show("s-start");
+};
+
+$("btn-copy").onclick = function(){
+  var id = users[cur].id;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(id).then(function(){ flashOk("ID скопирован"); }).catch(function(){ fallbackCopy(id); });
+  } else {
+    fallbackCopy(id);
+  }
+};
+function fallbackCopy(id){
+  var t = document.createElement("textarea");
+  t.value = id;
+  document.body.appendChild(t);
+  t.select();
+  try { document.execCommand("copy"); flashOk("ID скопирован"); } catch(e) { window.prompt("Ваш ID:", id); }
+  document.body.removeChild(t);
+}
+function flashOk(msg){
+  $("err-main").style.color = "#2dd4a7";
+  $("err-main").textContent = msg;
+  setTimeout(function(){ $("err-main").textContent = ""; $("err-main").style.color = "#ff7b72"; }, 2000);
+}
+
+$("btn-new-chat").onclick = function(){
+  var id = $("in-newid").value.trim().toUpperCase();
+  var u = users[cur];
+  if (!id) { $("err-main").textContent = "Введите ID собеседника"; return; }
+  if (!/^FL-[A-Z0-9]{4,20}$/.test(id)) { $("err-main").textContent = "Формат ID: FL-XXXXXXXX"; return; }
+  if (id === u.id) { $("err-main").textContent = "Это ваш собственный ID"; return; }
+  if (u.chats[id]) { $("err-main").textContent = "Такой чат уже есть"; return; }
+  u.chats[id] = { name: id, messages: [] };
+  saveUsers();
+  $("in-newid").value = "";
+  renderChats();
+  openChat(id);
+};
+
+function renderChats(){
+  var u = users[cur];
+  var box = $("chat-list");
+  box.innerHTML = "";
+  var keys = Object.keys(u.chats);
+  keys.sort(function(a, b){ return lastTime(u.chats[b]) - lastTime(u.chats[a]); });
+  for (var i = 0; i < keys.length; i++) {
+    (function(k){
+      var c = u.chats[k];
+      var last = c.messages.length ? c.messages[c.messages.length - 1] : null;
+      var div = document.createElement("div");
+      div.className = "chat-item";
+      div.innerHTML =
+        '<div class="avatar">' + (c.bot ? "🤖" : "💬") + '</div>' +
+        '<div class="ci-mid"><div class="ci-name">' + esc(c.name) + '</div>' +
+        '<div class="ci-last">' + (last ? esc(last.text) : "Нет сообщений") + '</div></div>' +
+        '<div class="ci-time">' + (last ? fmtTime(last.time) : "") + '</div>' +
+        '<div class="dot' + (c.bot ? " on" : "") + '"></div>';
+      div.onclick = function(){ openChat(k); };
+      box.appendChild(div);
+    })(keys[i]);
+  }
+}
+
+/* ---------- чат ---------- */
+function openChat(k){
+  curChat = k;
+  var c = users[cur].chats[k];
+  $("cv-name").textContent = c.name;
+  if (c.bot) {
+    $("cv-status").textContent = "бот · всегда в сети";
+    $("cv-dot").className = "dot on";
+  } else {
+    $("cv-status").textContent = k;
+    $("cv-dot").className = "dot";
+  }
+  renderMsgs();
+  $("chat-view").classList.add("open");
+}
+
+$("btn-close-chat").onclick = function(){ $("chat-view").classList.remove("open"); };
+
+function renderMsgs(){
+  var c = users[cur].chats[curChat];
+  var box = $("messages");
+  box.innerHTML = "";
+  for (var i = 0; i < c.messages.length; i++) {
+    var m = c.messages[i];
+    var div = document.createElement("div");
+    div.className = "msg " + (m.from === "me" ? "me" : "them");
+    div.innerHTML = esc(m.text) + '<div class="msg-time">' + fmtTime(m.time) + '</div>';
+    box.appendChild(div);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+$("btn-send").onclick = sendMsg;
+$("in-msg").addEventListener("keydown", function(e){ if (e.key === "Enter") sendMsg(); });
+
+function sendMsg(){
+  var t = $("in-msg").value.trim();
+  if (!t) return;
+  var c = users[cur].chats[curChat];
+  c.messages.push({ from: "me", text: t, time: Date.now() });
+  $("in-msg").value = "";
+  saveUsers();
+  renderMsgs();
+  renderChats();
+  if (c.bot) {
+    setTimeout(function(){
+      c.messages.push({ from: "them", text: botReply(t), time: Date.now() });
+      saveUsers();
+      renderMsgs();
+      renderChats();
+    }, 700);
+  }
+}
+
+function botReply(t){
+  var s = t.toLowerCase();
+  if (s.indexOf("привет") !== -1 || s.indexOf("здравств") !== -1) return "Привет! Рада видеть тебя во Флюре 🙂";
+  if (s.indexOf("как дела") !== -1) return "Отлично — я же бот, у меня всегда всё стабильно. А у тебя как?";
+  if (s.indexOf("id") !== -1 || s.indexOf("ид") !== -1) return "Твой ID: " + users[cur].id + ". Скажи его другу — он создаст чат по нему.";
+  if (s.indexOf("спасибо") !== -1) return "Всегда пожалуйста!";
+  if (s.indexOf("флюр") !== -1) return "Флюр — это твой мессенджер. Разработчик: Qverty545 🚀";
+  return "Принято! Пока я отвечаю заготовками, но скоро научусь большему.";
+}
+
+/* ---------- старт ---------- */
+if (cur && users[cur]) enterMain(); else show("s-start");
+
 })();
-pingPresence();
 </script>
 </body>
 </html>
